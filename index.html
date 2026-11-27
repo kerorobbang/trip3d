@@ -350,6 +350,33 @@ dialog{border-radius:20px}
  .costs,.ovw{top:52px}
  .ov-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* ===== mobile v3: 지도 우선 — 패널은 접힌 상태로 시작, 다음 장소는 시간축 한 줄 ===== */
+.m-only{display:none}.tb-nx{display:none}
+@media (max-width:760px){
+ .top .psel{display:none}
+ .top .tabs{flex:1;justify-content:center;display:flex}
+ #bShare span{display:none}
+ .ph .psel.m-only{display:block;width:100%;margin-bottom:6px;min-height:34px;font-size:13px;border-radius:9px;background:var(--card);border:1px solid var(--line);padding:4px 8px;font-weight:700;color:var(--ink)}
+ .next{display:none!important}
+ .tb-nx{display:block;flex:1;min-width:0;font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tb-nx .mchip{padding:1px 6px;font-size:11.5px;margin-right:4px;vertical-align:1px}
+ #dayname{display:none}
+ .tb-h{margin-bottom:3px;gap:8px;align-items:center}
+ #clock{font-size:17px}
+ .track{height:24px}
+ #rng::-webkit-slider-thumb{height:24px}
+ .panel.min{height:132px}
+ .panel.min .meta,.panel.min .ph .psel{display:none}
+ .panel.min .ph{padding:0 14px 2px}
+ .panel.min #title{font-size:17px}
+ .days{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 14px 10px}
+ .days::-webkit-scrollbar{display:none}
+ .meta span:not(.tot):not(:nth-child(2)){display:none}
+ .panel.min~.mapw .timebar{bottom:140px}
+ .tools{top:8px;left:8px;padding:3px;gap:2px}
+ .tools .seg button{padding:5px 9px;min-height:34px;font-size:12.5px}
+}
 </style>
 </head>
 <body>
@@ -359,12 +386,13 @@ dialog{border-radius:20px}
  <div class="seg tabs" id="segView"><button data-v="ovw">개요</button><button data-v="plan">일정</button><button data-v="cost">비용</button></div>
  <span class="spacer"></span>
  <span class="vbadge" id="vbadge" hidden>공유받은 일정</span>
- <button class="btn pri" id="bShare"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg>공유</button>
+ <button class="btn pri" id="bShare"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg><span>공유</span></button>
 </header>
 <div class="app" id="app">
  <aside class="panel" id="panel">
   <button class="handle" id="handle" aria-label="일정 패널 크기 바꾸기"><i></i></button>
   <div class="ph">
+   <select id="proj2" class="psel m-only" aria-label="프로젝트 전환"></select>
    <input id="title" aria-label="여행 이름">
    <div class="meta" id="sub"></div>
   </div>
@@ -393,7 +421,7 @@ dialog{border-radius:20px}
   <div class="timebar">
    <button id="play" aria-label="동선 재생"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M7 4l13 8-13 8z"/></svg></button>
    <div class="tb-m">
-    <div class="tb-h"><b id="clock">--:--</b><span id="dayname"></span><select id="speed" aria-label="재생 속도" style="margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:2px 4px;font-size:12.5px;font-weight:700"><option value="0.5">0.5배</option><option value="1" selected>1배</option><option value="2">2배</option><option value="4">4배</option></select></div>
+    <div class="tb-h"><b id="clock">--:--</b><span id="dayname"></span><span class="tb-nx" id="tbnx"></span><select id="speed" aria-label="재생 속도" style="margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:2px 4px;font-size:12.5px;font-weight:700"><option value="0.5">0.5배</option><option value="1" selected>1배</option><option value="2">2배</option><option value="4">4배</option></select></div>
     <div class="track" id="track"><div id="trk"></div><input type="range" id="rng" min="0" max="1080" step="1" aria-label="시간축"></div>
    </div>
    <div class="tb-r">
@@ -453,7 +481,7 @@ const original=id=>TRIP3D.projects[id]?clone(TRIP3D.projects[id]):null;
 function loadProject(id){const ed=ls.get('trip3d:p:'+id);trip=ed&&ed.id===id?ed:original(id);trip.extras=trip.extras||[];trip.currency=trip.currency||{local:'JPY',home:'KRW',fx:{JPY:9}};trip.party=trip.party||1;ls.set('trip3d:cur',id)}
 async function loadFiles(){const im=ls.get('trip3d:imports')||{};for(const k in im)TRIP3D.projects[k]=im[k];
  await Promise.all((TRIP3D.files||[]).map(f=>new Promise(r=>{const e=document.createElement('script');e.src='projects/'+f+'.js';e.onload=r;e.onerror=()=>{console.warn('프로젝트 로드 실패',f);r()};document.head.appendChild(e)})))}
-function renderProjSel(){$('proj').innerHTML=Object.values(TRIP3D.projects).map(p=>`<option value="${esc(p.id)}"${p.id===trip.id?' selected':''}>${esc(p.title||p.id)}</option>`).join('')}
+function renderProjSel(){$('proj2').innerHTML=$('proj').innerHTML=Object.values(TRIP3D.projects).map(p=>`<option value="${esc(p.id)}"${p.id===trip.id?' selected':''}>${esc(p.title||p.id)}</option>`).join('')}
 const vv=v=>(v||[]).map(x=>typeof x==='string'?(trip.stations||{})[x]:x).filter(p=>Array.isArray(p)&&p.length===2);
 
 /* ---------- 상태 ---------- */
@@ -593,7 +621,12 @@ function update(fromPlay){
  renderNext(st);markCur(st);hiList(st);
 }
 function markCur(st=state()){const id=st.at?st.at.id:st.next&&st.next.id;markers.forEach(m=>{const e=m.getElement();e.classList.toggle('cur',!!id&&e.dataset.ids.split(',').includes(id))})}
-function renderNext(st){
+function renderNext(st){renderTbNx(st);renderNext0(st)}
+function renderTbNx(st){const e=$('tbnx');if(!e)return;const chip=l=>{const m=MODE[l.mode];return `<span class="mchip" style="--c:${m.c}">${m.k}</span>`};let h='';
+ if(st.move)h=`${chip(st.move)}→ ${esc(st.next.name)} · ${st.next.day>st.d?'익일 ':''}${esc(st.next.arr)} 도착`;
+ else if(st.at&&st.next)h=`${esc(st.at.name)} → ${st.leg?chip(st.leg):''}${esc(st.next.name)} ${esc(st.at.dep)}`;
+ else if(st.at)h=`${esc(st.at.name)} · 일정 끝`;e.innerHTML=h}
+function renderNext0(st){
  let a='',b='',c='',d='';const gm=s=>`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=${st.leg&&st.leg.mode==='walk'||st.move&&st.move.mode==='walk'?'walking':'transit'}`;
  const chip=l=>{const m=MODE[l.mode];return`<span class="mchip" style="--c:${m.c}">${ico(m.p,13,2.4)}${m.k}</span>`};
  if(st.move){const n=st.next;a=`${hm(st.m)} · 이동 중`;b=`→ ${esc(n.name)}`;c=`${chip(st.move)}<span>${n.day>st.d?'익일 ':''}${esc(n.arr)} 도착 · 남은 ${dur(Math.max(0,ab(n,'arr')-st.A))}</span><a href="${gm(n)}" target="_blank" rel="noopener">길찾기 ↗</a>`;if(st.move.note)d=`<b>중간 정보</b> · ${esc(st.move.note)}`}
@@ -642,7 +675,7 @@ function sub(){const d0=trip.days[0],d1=trip.days[trip.days.length-1];const md=x
  $('sub').innerHTML=[trip.region&&trip.region.name,`${md(d0)} – ${md(d1)}`,`${trip.days.length-1}박 ${trip.days.length}일`,`${trip.party}명`].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')+`<span class="tot">총 ${esc(fm(totals().all))}</span>`}
 
 function fit(){const ss=V.day<0?trip.stops:dayStops(V.day);if(!ss.length)return;const b=new maplibregl.LngLatBounds();ss.forEach(s=>b.extend(ll(s)));
- const mob=innerWidth<=760;map.fitBounds(b,{padding:mob?{top:150,bottom:innerHeight*.46+90,left:30,right:30}:{top:200,bottom:130,left:60,right:60},pitch:V.d3?55:0,bearing:V.d3?-15:0,duration:900,maxZoom:15.5})}
+ const mob=innerWidth<=760;map.fitBounds(b,{padding:mob?{top:70,bottom:$('panel').getBoundingClientRect().height+120,left:30,right:30}:{top:200,bottom:130,left:60,right:60},pitch:V.d3?55:0,bearing:V.d3?-15:0,duration:900,maxZoom:15.5})}
 function renderAll(){sub();renderDays();renderList();renderTrack();renderLegend();if(V.ready){renderPins();update()}else update()}
 function toast(t,ms=2400){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',ms)}
 function seg(id,val){document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(val)))}
@@ -856,7 +889,8 @@ $('costs').addEventListener('click',e=>{const t=e.target;if(t.id==='cClose'){set
 $('costs').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const[cc,pp]=f.cp.value.split('|');trip.extras.push({id:'x'+Date.now().toString(36),label:f.label.value.trim(),type:f.type.value,day:null,amt:parseFloat(f.amt.value)||0,cur:cc,per:pp,est:true});costChanged()});
 function setView(v){seg('segView',v);$('ovw').hidden=v!=='ovw';$('costs').hidden=v!=='cost';$('app').classList.toggle('costing',v!=='plan');if(v==='ovw')renderOvw();else if(v==='cost')renderCosts();else if(map)setTimeout(()=>map.resize(),0)}
 $('segView').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
-$('proj').onchange=e=>{loadProject(e.target.value);V.day=-1;V.v=0;$('title').value=trip.title||'';renderAll();if(!$('costs').hidden)renderCosts();if(!$('ovw').hidden)renderOvw();if(map){fit();routeAll()}};
+$('proj2').onchange=e=>{$('proj').value=e.target.value;$('proj').onchange(e)};
+$('proj').onchange=e=>{$('proj2').value=e.target.value;loadProject(e.target.value);V.day=-1;V.v=0;$('title').value=trip.title||'';renderAll();if(!$('costs').hidden)renderCosts();if(!$('ovw').hidden)renderOvw();if(map){fit();routeAll()}};
 
 /* ---------- 이벤트 ---------- */
 $('title').oninput=e=>{trip.title=e.target.value;save()};
@@ -878,7 +912,7 @@ $('bGps').onclick=()=>{if(!navigator.geolocation){toast('이 브라우저는 위
 let raf,last;
 /* 재생: 구간 시작 시 카메라 1회 맞춤 → 타일 로딩 대기 → 구간 3~8초 진행, 체류는 빠르게 */
 const PB={leg:null,busy:false,hold:0,cam:0};
-function camPad(){return innerWidth<=760?{top:150,bottom:innerHeight*.46+100,left:40,right:40}:{top:190,bottom:140,left:80,right:80}}
+function camPad(){return innerWidth<=760?{top:70,bottom:$('panel').getBoundingClientRect().height+120,left:30,right:30}:{top:190,bottom:140,left:80,right:80}}
 function waitTiles(){const done=()=>{PB.busy=false};const to=setTimeout(done,2500);map.once('idle',()=>{clearTimeout(to);done()})}
 function legFit(l){const cs=legCoords(l);if(cs.length<2)return false;const bb=new maplibregl.LngLatBounds();cs.forEach(c=>bb.extend(c));PB.busy=true;
  map.once('moveend',waitTiles);map.fitBounds(bb,{padding:camPad(),pitch:V.d3?55:0,bearing:map.getBearing(),maxZoom:16,duration:1400,essential:true});return true}
@@ -910,7 +944,7 @@ addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))retu
  const qp=new URLSearchParams(location.search).get('p');const cur=TRIP3D.projects[qp]?qp:ls.get('trip3d:cur');loadProject(TRIP3D.projects[cur]?cur:ids[0]);if(qp||location.hash.startsWith('#t='))$('vbadge').hidden=false;
  const m=location.hash.match(/^#t=(.+)$/);
  if(m){try{const o=await unpack(m[1]);if(!valid(o))throw 0;adopt(o);history.replaceState(null,'',location.pathname+'?p='+encodeURIComponent(trip.id));setTimeout(()=>toast('공유받은 일정을 불러왔습니다',3500),800)}catch(e){toast('공유 링크를 읽지 못했습니다')}}
- renderProjSel();seg('segView','plan');
+ renderProjSel();seg('segView','plan');if(innerWidth<=760)$('panel').className='panel min';
  $('title').value=trip.title||'';renderDays();renderList();renderTrack();renderLegend();sub();seg('segBase',V.base);seg('seg3d',1);seg('segColor',V.color);
  if(typeof maplibregl==='undefined'){$('next').innerHTML='<div class="nx-b">지도 라이브러리를 불러오지 못했습니다</div><div class="nx-d">인터넷 연결을 확인한 뒤 새로고침하세요. 일정 목록은 그대로 쓸 수 있습니다.</div>';return}
  {const f=dayStops(0)[0];V.v=f?toV(0,tm(f.arr)):0;$('rng').value=V.v;update()}
