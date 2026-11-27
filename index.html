@@ -377,6 +377,20 @@ dialog{border-radius:20px}
  .tools{top:8px;left:8px;padding:3px;gap:2px}
  .tools .seg button{padding:5px 9px;min-height:34px;font-size:12.5px}
 }
+
+/* ===== mobile sheet v4: 손잡이 드래그 — 높이는 --sheet-h 하나로 제어 ===== */
+@media (max-width:760px){
+ .app{--sheet-h:150px}
+ .panel,.panel.min,.panel.max{height:var(--sheet-h)!important;transition:none}
+ .panel.anim{transition:height .3s cubic-bezier(.2,.8,.2,1)!important}
+ .mapw .timebar,.panel.min~.mapw .timebar,.panel.max~.mapw .timebar{bottom:calc(var(--sheet-h) + 8px)!important;transition:none}
+ .panel.anim~.mapw .timebar{transition:bottom .3s cubic-bezier(.2,.8,.2,1),opacity .2s!important}
+ .panel.max~.mapw .timebar{opacity:0;pointer-events:none}
+ .handle{min-height:30px;padding:10px 0 8px;touch-action:none;cursor:grab}
+ .handle i{width:46px;height:5px;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+ .ph{touch-action:none}
+ .panel.dragging{user-select:none}
+}
 </style>
 </head>
 <body>
@@ -737,7 +751,7 @@ const NC={food:{k:'식당',c:'#ea580c',osm:'nwr["amenity"~"^(restaurant|fast_foo
 const PRICE={PRICE_LEVEL_FREE:'무료',PRICE_LEVEL_INEXPENSIVE:'$',PRICE_LEVEL_MODERATE:'$$',PRICE_LEVEL_EXPENSIVE:'$$$',PRICE_LEVEL_VERY_EXPENSIVE:'$$$$'};
 V.near={type:'food',r:800,sort:'rec',src:'auto',res:[],sel:null};
 const gkey=()=>ls.get('trip3d:gkey')||'';
-function openNear(a){V.near.anchor=a;V.near.sel=null;$('near').hidden=false;if(innerWidth<=760)$('panel').className='panel min';if(map)map.easeTo({center:[a.lng,a.lat],zoom:Math.max(map.getZoom(),15),duration:700});searchNear()}
+function openNear(a){V.near.anchor=a;V.near.sel=null;$('near').hidden=false;if(innerWidth<=760)sheetTo('min');if(map)map.easeTo({center:[a.lng,a.lat],zoom:Math.max(map.getZoom(),15),duration:700});searchNear()}
 function ringFC(a,r){const c=[];for(let i=0;i<=64;i++){const t=i/64*2*Math.PI;c.push([a.lng+r/(111320*Math.cos(rad(a.lat)))*Math.cos(t),a.lat+r/110540*Math.sin(t)])}return{type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:c}}]}}
 function drawPoi(){if(!map||!map.getSource('poi'))return;const n=V.near,on=!$('near').hidden&&n.anchor;
  map.getSource('ring').setData(on?ringFC(n.anchor,n.r):{type:'FeatureCollection',features:[]});
@@ -895,14 +909,33 @@ $('proj').onchange=e=>{$('proj2').value=e.target.value;loadProject(e.target.valu
 /* ---------- 이벤트 ---------- */
 $('title').oninput=e=>{trip.title=e.target.value;save()};
 $('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(V.play)$('play').click();if(b.dataset.step){const n=trip.days.length;V.day=V.day<0?fromV(V.v).d:Math.min(n-1,Math.max(0,V.day+ +b.dataset.step))}else V.day=+b.dataset.d;if(V.day>=0){const f=dayStops(V.day)[0];V.v=toV(V.day,f?tm(f.arr):540)}renderAll();fit()};
-$('list').onclick=e=>{if(e.target.closest('select'))return;const r=e.target.closest('.st');if(!r)return;const s=S(r.dataset.id);V.v=toV(s.day,tm(s.arr));$('rng').value=V.v;update();map.flyTo({center:ll(s),zoom:Math.max(map.getZoom(),15.5),pitch:V.d3?60:0,duration:900});if(innerWidth<=760)$('panel').className='panel min'};
+$('list').onclick=e=>{if(e.target.closest('select'))return;const r=e.target.closest('.st');if(!r)return;const s=S(r.dataset.id);V.v=toV(s.day,tm(s.arr));$('rng').value=V.v;update();map.flyTo({center:ll(s),zoom:Math.max(map.getZoom(),15.5),pitch:V.d3?60:0,duration:900});if(innerWidth<=760)sheetTo('min')};
 $('list').onchange=e=>{const k=e.target.dataset.leg;if(!k)return;const[a,b]=k.split('>');const l=legOf(a,b);l.mode=e.target.value;delete trip.sample;save();renderList();renderTrack();update();routeAll()};
 $('rng').oninput=e=>{V.v=+e.target.value;update()};
 $('segBase').onclick=e=>{const b=e.target.closest('button');if(!b)return;V.base=b.dataset.v;applyBase()};
 $('seg3d').onclick=e=>{const b=e.target.closest('button');if(!b)return;V.d3=b.dataset.v==='1';apply3d()};
 $('segColor').onclick=e=>{const b=e.target.closest('button');if(!b)return;V.color=b.dataset.v;seg('segColor',V.color);renderTrack();renderPins();update()};
-$('handle').onclick=()=>{const p=$('panel');p.className='panel '+(p.classList.contains('min')?'':p.classList.contains('max')?'min':'max')};
-$('bAdd').onclick=()=>{V.adding=true;$('app').classList.add('adding');toast('지도에서 위치를 클릭하세요',4000);if(innerWidth<=760)$('panel').className='panel min'};
+/* 바텀시트 드래그: 손잡이·헤더를 끌기, 목록 맨 위에서 아래로 끌기, 놓으면 가까운 위치(속도 반영)로 스냅 */
+const SNAP=()=>[150,Math.round(innerHeight*.46),Math.round(innerHeight*.88)];
+const sheetH=()=>$('panel').getBoundingClientRect().height;
+function setSheet(h,anim){const sn=SNAP();h=Math.round(Math.min(sn[2],Math.max(sn[0]-30,h)));const p=$('panel');p.classList.toggle('anim',!!anim);$('app').style.setProperty('--sheet-h',h+'px');p.classList.toggle('min',h<=sn[0]+24);p.classList.toggle('max',h>=sn[2]-24)}
+function sheetTo(k){setSheet(SNAP()[{min:0,mid:1,max:2}[k]],true)}
+function sheetSnap(h,v){const sn=SNAP();let i=sn.reduce((b,x,j)=>Math.abs(x-h)<Math.abs(sn[b]-h)?j:b,0);if(v>.45)i=sn.findIndex(x=>x>h+10);else if(v<-.45){const k=[...sn].reverse().findIndex(x=>x<h-10);i=k<0?0:sn.length-1-k}if(i<0)i=sn.length-1;setSheet(sn[i],true)}
+{const D={on:false};const vel=()=>{const a=D.hist[0],b=D.hist[D.hist.length-1];return b&&a&&b.t>a.t?(a.y-b.y)/(b.t-a.t):0};
+ const start=(y,h)=>{Object.assign(D,{on:true,y,h,moved:false,hist:[{y,t:performance.now()}]});$('panel').classList.remove('anim');$('panel').classList.add('dragging')};
+ const move=y=>{if(!D.on)return;if(Math.abs(D.y-y)>5)D.moved=true;D.hist.push({y,t:performance.now()});if(D.hist.length>5)D.hist.shift();setSheet(D.h+(D.y-y))};
+ const end=()=>{if(!D.on)return;D.on=false;$('panel').classList.remove('dragging');if(!D.moved){const sn=SNAP(),h=sheetH();sheetTo(h<sn[1]-30?'mid':h<sn[2]-30?'max':'min');return}sheetSnap(sheetH(),vel())};
+ const grab=e=>innerWidth<=760&&!e.target.closest('input,select,textarea,a,.days button');
+ for(const el of[$('handle'),$('panel').querySelector('.ph')]){
+  el.addEventListener('pointerdown',e=>{if(!grab(e))return;start(e.clientY,sheetH());try{el.setPointerCapture(e.pointerId)}catch(x){}});
+  el.addEventListener('pointermove',e=>move(e.clientY));
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
+ const L=$('list');let T=null;
+ L.addEventListener('touchstart',e=>{if(innerWidth>760)return;T={y:e.touches[0].clientY,arm:L.scrollTop<=0}},{passive:true});
+ L.addEventListener('touchmove',e=>{if(!T)return;const y=e.touches[0].clientY;if(!D.on){if(T.arm&&L.scrollTop<=0&&y-T.y>10)start(y,sheetH());else return}e.preventDefault();move(y)},{passive:false});
+ L.addEventListener('touchend',()=>{if(D.on){D.moved=true;end()}T=null});
+ addEventListener('resize',()=>{if(innerWidth<=760){const p=$('panel');sheetTo(p.classList.contains('max')?'max':p.classList.contains('min')?'min':'mid')}})}
+$('bAdd').onclick=()=>{V.adding=true;$('app').classList.add('adding');toast('지도에서 위치를 클릭하세요',4000);if(innerWidth<=760)sheetTo('min')};
 $('bNow').onclick=()=>{const n=new Date();const iso=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;const d=trip.days.indexOf(iso);if(d<0){toast('오늘은 여행 날짜가 아닙니다 · 시간축으로 미리보기 중');return}V.day=d;V.v=toV(d,n.getHours()*60+n.getMinutes());renderAll();update();if(V.travP)map.flyTo({center:V.travP,zoom:15})};
 $('bGps').onclick=()=>{if(!navigator.geolocation){toast('이 브라우저는 위치를 지원하지 않습니다');return}
  if(V.gpsW!=null){navigator.geolocation.clearWatch(V.gpsW);V.gpsW=null;V.gps=null;gpsM&&gpsM.remove();gpsM=null;$('bGps').removeAttribute('aria-pressed');update();return}
@@ -944,7 +977,7 @@ addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))retu
  const qp=new URLSearchParams(location.search).get('p');const cur=TRIP3D.projects[qp]?qp:ls.get('trip3d:cur');loadProject(TRIP3D.projects[cur]?cur:ids[0]);if(qp||location.hash.startsWith('#t='))$('vbadge').hidden=false;
  const m=location.hash.match(/^#t=(.+)$/);
  if(m){try{const o=await unpack(m[1]);if(!valid(o))throw 0;adopt(o);history.replaceState(null,'',location.pathname+'?p='+encodeURIComponent(trip.id));setTimeout(()=>toast('공유받은 일정을 불러왔습니다',3500),800)}catch(e){toast('공유 링크를 읽지 못했습니다')}}
- renderProjSel();seg('segView','plan');if(innerWidth<=760)$('panel').className='panel min';
+ renderProjSel();seg('segView','plan');if(innerWidth<=760)sheetTo('min');
  $('title').value=trip.title||'';renderDays();renderList();renderTrack();renderLegend();sub();seg('segBase',V.base);seg('seg3d',1);seg('segColor',V.color);
  if(typeof maplibregl==='undefined'){$('next').innerHTML='<div class="nx-b">지도 라이브러리를 불러오지 못했습니다</div><div class="nx-d">인터넷 연결을 확인한 뒤 새로고침하세요. 일정 목록은 그대로 쓸 수 있습니다.</div>';return}
  {const f=dayStops(0)[0];V.v=f?toV(0,tm(f.arr)):0;$('rng').value=V.v;update()}
