@@ -69,7 +69,44 @@ button{cursor:pointer}
 .seg.vseg{margin-top:10px;box-shadow:none;border:1px solid var(--line);display:inline-flex}
 .cchip{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:5px;padding:0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* costs */
-.costs{position:absolute;inset:0;z-index:4;background:var(--bg);overflow:auto;padding:clamp(18px,3vw,36px)}
+.costs,.ovw{position:absolute;inset:0;z-index:4;background:var(--bg);overflow:auto;padding:clamp(18px,3vw,36px)}
+.ovw[hidden]{display:none}
+.ov-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.ov-hero .box{display:flex;flex-direction:column;gap:10px}
+.ov-title{font-size:clamp(26px,3.2vw,40px);font-weight:850;letter-spacing:-.03em;line-height:1.08;margin:0}
+.ov-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ov-stats div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.ov-stats small{display:block;color:var(--dim);font-size:12px;font-weight:650}
+.ov-stats b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ov-memo{width:100%;min-height:84px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font:inherit;font-size:14.5px;color:var(--ink);resize:vertical}
+.ov-map{position:relative;min-height:300px;padding:0;overflow:hidden}
+.ov-map svg{position:absolute;inset:0;width:100%;height:100%}
+.ov-days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding:4px 2px 12px;margin-top:16px;scroll-snap-type:x mandatory}
+.ov-day{scroll-snap-align:start;background:var(--card);border-radius:16px;box-shadow:var(--sh1);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.ov-dh{padding:12px 14px 10px;border-top:5px solid var(--dc)}
+.ov-dh small{color:var(--dim);font-weight:700;font-size:12px}
+.ov-dh input{display:block;width:100%;border:0;background:none;font:800 17px/1.25 inherit;font-family:inherit;color:var(--ink);padding:2px 0;outline:none;margin-top:2px}
+.ov-dh input:focus{box-shadow:0 2px 0 var(--dc)}
+.ov-dh textarea{width:100%;border:0;background:var(--bg);border-radius:8px;padding:6px 8px;font:13px/1.45 inherit;font-family:inherit;color:var(--ink);resize:vertical;min-height:34px;margin-top:6px}
+.ov-st{display:grid;grid-template-columns:44px 18px minmax(0,1fr);gap:6px;align-items:start;padding:5px 14px;font-size:13.5px}
+.ov-st .t{font-variant-numeric:tabular-nums;font-weight:700;color:var(--dim);font-size:12.5px;padding-top:1px}
+.ov-st .d{width:16px;height:16px;border-radius:50%;background:var(--c);display:grid;place-items:center;margin-top:1px}
+.ov-st .d svg{width:10px;height:10px}
+.ov-st.mv{color:var(--dim);font-size:12.5px;padding-top:0;padding-bottom:0}
+.ov-st.mv .d{background:none}
+.ov-foot{margin-top:auto;padding:10px 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--dim);flex-wrap:wrap}
+.ov-foot b{color:var(--ink)}
+.ov-foot button{border:0;background:none;color:#2563eb;font-weight:700;font-size:12.5px;padding:0}
+.ov-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:4px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+.ck:first-of-type{border-top:0}
+.ck input{width:18px;height:18px;margin-top:2px;accent-color:var(--acc);flex:none}
+.ck.done span{text-decoration:line-through;color:var(--dim)}
+.ck small{display:block;color:var(--dim);font-size:12px}
+.stay-r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+.stay-r:first-of-type{border-top:0}
+@media (max-width:900px){.ov-hero,.ov-grid{grid-template-columns:minmax(0,1fr)}.ov-map{min-height:240px}}
+@media print{.top,.panel,.tools,.timebar,.next,.legend{display:none!important}.app{display:block;height:auto}.mapw{position:static}.ovw{position:static;overflow:visible}.ov-days{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}}
 .costs[hidden]{display:none}
 .c-wrap{max-width:1100px;margin:0 auto}
 .c-head{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
@@ -209,7 +246,7 @@ dialog input,dialog select,dialog textarea{border:1px solid var(--line);backgrou
 .handle{display:none}
 @media (max-width:760px){
  .app{display:block}
- .costs{position:fixed;z-index:9;padding:14px 12px 40px}
+ .costs,.ovw{position:fixed;z-index:9;padding:14px 12px 40px}
  .c-close{display:inline-flex;margin-bottom:10px}
  .app.costing .panel{display:none}
  .ctab .hide-m{display:none}
@@ -242,6 +279,7 @@ dialog input,dialog select,dialog textarea{border:1px solid var(--line);backgrou
 .top .tabs button{border-radius:8px;min-height:32px;padding:4px 14px}
 .top .tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh1)}
 .spacer{flex:1}
+.app.costing{grid-template-columns:minmax(0,1fr)}.app.costing .panel{display:none}
 .vbadge{font-size:12.5px;font-weight:700;color:#9a3412;background:#ffedd5;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .btn{border-radius:10px;transition:background .15s,border-color .15s}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;display:inline-flex;gap:6px;align-items:center}
@@ -309,7 +347,8 @@ dialog{border-radius:20px}
  .timebar{left:8px;right:8px;bottom:calc(46dvh + 8px)}
  .panel.min~.mapw .timebar{bottom:124px}.panel.max~.mapw .timebar{bottom:88dvh}
  .next{bottom:calc(46dvh + 96px)}.panel.min~.mapw .next{bottom:212px}
- .costs{top:52px}
+ .costs,.ovw{top:52px}
+ .ov-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -317,7 +356,7 @@ dialog{border-radius:20px}
 <header class="top">
  <div class="brand"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ff5a36"/><path d="M8 22c3-8 6-10 9-6s5 1 7-6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 4.2"/><circle cx="8" cy="22" r="2.6" fill="#fff"/><path d="M24 6.5a3.2 3.2 0 0 0-3.2 3.2c0 2.4 3.2 5.6 3.2 5.6s3.2-3.2 3.2-5.6A3.2 3.2 0 0 0 24 6.5z" fill="#fff"/></svg><span>Trip3D</span></div>
  <select id="proj" class="psel" aria-label="프로젝트 전환"></select>
- <div class="seg tabs" id="segView"><button data-v="plan">일정</button><button data-v="cost">비용</button></div>
+ <div class="seg tabs" id="segView"><button data-v="ovw">개요</button><button data-v="plan">일정</button><button data-v="cost">비용</button></div>
  <span class="spacer"></span>
  <span class="vbadge" id="vbadge" hidden>공유받은 일정</span>
  <button class="btn pri" id="bShare"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg>공유</button>
@@ -349,6 +388,7 @@ dialog{border-radius:20px}
   <details class="legend" id="legend"><summary>범례</summary></details>
   <div class="toast" id="toast"></div>
   <aside class="near" id="near" hidden></aside>
+  <section class="ovw" id="ovw" hidden></section>
   <section class="costs" id="costs" hidden></section>
   <div class="timebar">
    <button id="play" aria-label="동선 재생"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M7 4l13 8-13 8z"/></svg></button>
@@ -567,7 +607,7 @@ function renderNext(st){
 /* ---------- 일정 목록 ---------- */
 function renderList(){
  const days=trip.days.map((_,d)=>d).filter(d=>V.day<0||d===V.day);let h='';
- for(const d of days){const ss=dayStops(d);h+=`<div class="dh" style="--dc:${DAYC[d%DAYC.length]}"><i></i>D${d+1} · ${esc(dayLabel(d))}<small>${ss.length}곳 · 이동 ${dur(trip.legs.filter(l=>{const a=S(l.from);return a&&a.day===d}).reduce((t,l)=>t+Math.max(0,ab(S(l.to),'arr')-ab(S(l.from),'dep')),0))} · ${esc(fm(costItems().filter(i=>i.day===d).reduce((t,i)=>t+home(i.c),0)))}</small></div>`;
+ for(const d of days){const ss=dayStops(d);h+=`<div class="dh" style="--dc:${DAYC[d%DAYC.length]}"><i></i>D${d+1} · ${esc(dayLabel(d))}${trip.overview&&trip.overview.dayTitles&&trip.overview.dayTitles[d]?`<span style="font-weight:600;color:var(--dim);font-size:13.5px;margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(trip.overview.dayTitles[d])}</span>`:''}<small>${ss.length}곳 · 이동 ${dur(trip.legs.filter(l=>{const a=S(l.from);return a&&a.day===d}).reduce((t,l)=>t+Math.max(0,ab(S(l.to),'arr')-ab(S(l.from),'dep')),0))} · ${esc(fm(costItems().filter(i=>i.day===d).reduce((t,i)=>t+home(i.c),0)))}</small></div>`;
   ss.forEach((s,i)=>{const c=CAT[s.cat]||CAT.via;
    h+=`<div class="st" data-id="${esc(s.id)}" style="--c:${c.c}"><div class="tm">${esc(s.arr)}${s.dep!==s.arr?`<small>~${esc(s.dep)}</small>`:''}</div><div class="dot">${ico(c.p,13,2.4)}</div><div><div class="nm">${esc(s.name)}</div><div class="nt"><span class="tag">${c.k}</span>${esc(s.note)}${s.cost&&s.cost.amt?`<span class="cchip">${cs(s.cost)}</span>`:''}</div></div></div>`;
    const l=legFrom(s.id);const n=l&&S(l.to);if(!n)return;const m=MODE[l.mode];const sch=ab(n,'arr')-ab(s,'dep');
@@ -718,6 +758,50 @@ $('near').addEventListener('click',e=>{const n=V.near;const t=e.target;
 $('near').addEventListener('change',e=>{const n=V.near,t=e.target;if(t.id==='nrR'){n.r=+t.value;searchNear()}if(t.id==='nrS'){n.sort=t.value;sortNear();n.sel=null;renderNear();drawPoi()}if(t.id==='nrSrc'){n.src=t.value;searchNear()}});
 $('bNear').onclick=()=>{if(!map)return;const c=map.getCenter();openNear({lng:c.lng,lat:c.lat,name:'지도 중심'})};
 
+/* ---------- 개요 ---------- */
+const OV=()=>{trip.overview=trip.overview||{};const o=trip.overview;o.dayTitles=o.dayTitles||[];o.dayNotes=o.dayNotes||[];o.done=o.done||{};o.memo=o.memo||'';return o};
+function autoTitle(d){const ss=dayStops(d).filter(s=>['sight','shop','food'].includes(s.cat));return ss.slice(0,3).map(s=>s.name.replace(/\s*\(.*?\)\s*/g,'')).join(' · ')||'자유 일정'}
+function nightStay(d){const ss=dayStops(d);const last=ss[ss.length-1];return last&&last.cat==='stay'?last:null}
+function legKm(l){const cs=legCoords(l);let k=0;for(let i=1;i<cs.length;i++)k+=dist(cs[i-1],cs[i]);return k/1000}
+function checklist(){const o=OV(),out=[];
+ for(const l of trip.legs){const a=S(l.from),b=S(l.to);if(!a||!b)continue;const big=l.mode==='flight'||l.mode==='ferry'||(l.mode==='rail'&&(/예약|지정석|특급/.test(l.note||'')||(l.cost&&l.cost.amt>=3000)));
+  if(big)out.push({k:'l:'+l.from+'>'+l.to,t:`${MODE[l.mode].k} · ${a.name} → ${b.name}`,s:`D${a.day+1} ${a.dep} 출발${l.note?' · '+l.note:''}`})}
+ for(const s of trip.stops){if(s.cat==='stay'&&s.cost)out.push({k:'s:'+s.id,t:`숙소 · ${s.name}`,s:`D${s.day+1} 체크인${s.cost.note?' · '+s.cost.note:''}`});
+  else if(/예약|티켓|시간 지정/.test(s.note||''))out.push({k:'s:'+s.id,t:`예약 · ${s.name}`,s:`D${s.day+1} ${s.arr} · ${s.note}`})}
+ for(const x of trip.extras||[])out.push({k:'x:'+x.id,t:`준비 · ${x.label}`,s:'여행 전'});
+ return out.map(i=>({...i,done:!!o.done[i.k]}))}
+function schematic(){const pts=trip.stops.map(ll);if(!pts.length)return'';const lat0=pts.reduce((a,p)=>a+p[1],0)/pts.length,kx=Math.cos(rad(lat0));
+ const X=p=>p[0]*kx,Y=p=>-p[1];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;trip.legs.forEach(l=>legCoords(l).forEach(p=>{x0=Math.min(x0,X(p));x1=Math.max(x1,X(p));y0=Math.min(y0,Y(p));y1=Math.max(y1,Y(p))}));pts.forEach(p=>{x0=Math.min(x0,X(p));x1=Math.max(x1,X(p));y0=Math.min(y0,Y(p));y1=Math.max(y1,Y(p))});
+ const W=600,H=360,pd=28,sc=Math.min((W-2*pd)/Math.max(1e-6,x1-x0),(H-2*pd)/Math.max(1e-6,y1-y0));const ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;const P=p=>[(X(p)-x0)*sc+ox,(Y(p)-y0)*sc+oy];
+ const lines=trip.legs.map(l=>{const a=S(l.from);if(!a)return'';const d=l.mode==='walk'?'2 4':l.mode==='flight'||l.mode==='ferry'?'6 5':'';return `<polyline points="${legCoords(l).map(p=>P(p).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${DAYC[a.day%DAYC.length]}" stroke-width="${l.mode==='walk'?2:3}" stroke-linecap="round" stroke-linejoin="round" ${d?`stroke-dasharray="${d}"`:''} opacity=".9"/>`}).join('');
+ const seen=new Set();const f0=dayStops(0)[0];const stays=[...(f0?[f0]:[]),...trip.stops.filter(s=>s.cat==='stay')].filter(s=>!seen.has(s.name)&&seen.add(s.name));const placed=[];
+ const dots=trip.stops.map(s=>{const[x,y]=P(ll(s));return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.cat==='stay'?5:3}" fill="#fff" stroke="${(CAT[s.cat]||CAT.via).c}" stroke-width="2"/>`}).join('');
+ const lbl=stays.map(s=>{const[x,y]=P(ll(s));if(placed.some(q=>Math.abs(q[0]-x)<70&&Math.abs(q[1]-y)<16))return'';placed.push([x,y]);return `<text x="${(x+8).toFixed(1)}" y="${(y-7).toFixed(1)}" font-size="12" font-weight="700" fill="currentColor" paint-order="stroke" stroke="var(--card)" stroke-width="4">${esc(s.name.replace(/\s*\(.*?\)\s*/g,' ').trim())}</text>`}).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="전체 동선 개략도">${lines}${dots}${lbl}</svg>`}
+function renderOvw(){const o=OV(),T=totals();const nD=trip.days.length;let km=0,mv=0;trip.legs.forEach(l=>{km+=legKm(l);mv+=Math.max(0,ab(S(l.to),'arr')-ab(S(l.from),'dep'))});
+ const nPlaces=new Set(trip.stops.filter(s=>!['transit','via','stay'].includes(s.cat)).map(s=>s.name)).size;const cl=checklist();
+ const stays=[];trip.days.forEach((_,d)=>{const n=nightStay(d);if(n&&d<nD-1){const p=stays[stays.length-1];if(p&&p.name===n.name)p.n++,p.to=d;else stays.push({name:n.name,from:d,to:d,n:1})}});
+ const dayCard=d=>{const ss=dayStops(d);const c=costItems().filter(i=>i.day===d).reduce((t,i)=>t+home(i.c),0);const ns=nightStay(d);
+  const rows=ss.map((s,i)=>{const C=CAT[s.cat]||CAT.via;const l=legFrom(s.id);const n=l&&S(l.to);
+   return `<div class="ov-st" style="--c:${C.c}"><span class="t">${esc(s.arr)}</span><span class="d">${ico(C.p,10,2.6)}</span><span>${esc(s.name)}</span></div>`+(l&&n&&l.mode!=='walk'?`<div class="ov-st mv"><span></span><span class="d">${ico(MODE[l.mode].p,11,2.2).replace('stroke="#fff"',`stroke="${MODE[l.mode].c}"`)}</span><span>${MODE[l.mode].k} ${dur(ab(n,'arr')-ab(s,'dep'))}${l.note?' · '+esc(l.note.split(/[,·(]/)[0].trim()):''}</span></div>`:'')}).join('');
+  return `<article class="ov-day" style="--dc:${DAYC[d%DAYC.length]}"><div class="ov-dh"><small>D${d+1} · ${esc(dayLabel(d))}</small><input data-dt="${d}" value="${esc(o.dayTitles[d]||'')}" placeholder="${esc(autoTitle(d))}" aria-label="D${d+1} 제목"> <textarea data-dn="${d}" rows="2" placeholder="이날 메모 (테마, 날씨 대비, 예비 일정…)">${esc(o.dayNotes[d]||'')}</textarea></div>
+   <div style="padding:4px 0 8px">${rows||'<div class="ov-st"><span></span><span></span><span class="nt">일정 없음</span></div>'}</div>
+   <div class="ov-foot"><span>${ss.length}곳 · <b>${esc(fm(c))}</b>${ns&&d<nD-1?` · 숙박 ${esc(ns.name)}`:''}</span><button data-go="${d}">일정 보기 →</button></div></article>`};
+ $('ovw').innerHTML=`<div class="c-wrap">
+ <div class="ov-hero"><div class="box"><div class="meta" style="margin:0">${$('sub').innerHTML}</div><h2 class="ov-title">${esc(trip.title||'')}</h2>
+   <div class="ov-stats"><div><small>여행 기간</small><b>${nD-1}박 ${nD}일</b></div><div><small>방문 장소</small><b>${nPlaces}곳</b></div><div><small>총 예상 비용</small><b>${esc(fm(T.all))}</b></div><div><small>총 이동 거리</small><b>${num(km)}km</b></div><div><small>총 이동 시간</small><b>${dur(mv)}</b></div><div><small>준비 완료</small><b>${cl.filter(i=>i.done).length}/${cl.length}</b></div></div>
+   <textarea class="ov-memo" id="ovMemo" placeholder="여행 개요 메모 — 목적, 꼭 할 것, 동행자와 정할 것, 준비물…">${esc(o.memo)}</textarea></div>
+  <div class="box ov-map">${schematic()}</div></div>
+ <div class="ov-days">${trip.days.map((_,d)=>dayCard(d)).join('')}</div>
+ <div class="ov-grid"><div class="box"><h3>예약 · 준비 체크리스트</h3>${cl.map(i=>`<label class="ck${i.done?' done':''}"><input type="checkbox" data-ck="${esc(i.k)}"${i.done?' checked':''}><span>${esc(i.t)}<small>${esc(i.s)}</small></span></label>`).join('')||'<div class="nt">항목 없음</div>'}</div>
+  <div class="box"><h3>숙박</h3>${stays.map(x=>`<div class="stay-r"><span>${esc(x.name)}</span><span class="nt">D${x.from+1}${x.to>x.from?'–D'+(x.to+1):''} · ${x.n}박</span></div>`).join('')||'<div class="nt">숙소 없음</div>'}
+   <h3 style="margin-top:16px">비용 요약</h3>${Object.keys(CT).filter(t=>T.type[t]).map(t=>`<div class="stay-r"><span class="ctype" style="--c:${CT[t].c}"><i></i>${CT[t].k}</span><b>${esc(fm(T.type[t]))}</b></div>`).join('')}
+   <div class="c-note">1인당 ${esc(fm(T.all/trip.party))} · 금액 수정은 비용 탭에서</div></div></div>
+ <div class="c-note">제목·메모는 자동 저장되고 공유 링크와 프로젝트 파일에 함께 들어갑니다. 인쇄(Ctrl+P)하면 일정표로 출력됩니다.</div></div>`}
+$('ovw').addEventListener('input',e=>{const t=e.target,o=OV();if(t.dataset.dt!=null)o.dayTitles[+t.dataset.dt]=t.value;else if(t.dataset.dn!=null)o.dayNotes[+t.dataset.dn]=t.value;else if(t.id==='ovMemo')o.memo=t.value;else return;save()});
+$('ovw').addEventListener('change',e=>{const t=e.target;if(!t.dataset.ck)return;const o=OV();if(t.checked)o.done[t.dataset.ck]=true;else delete o.done[t.dataset.ck];save();renderOvw()});
+$('ovw').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;setView('plan');V.day=+b.dataset.go;const f=dayStops(V.day)[0];V.v=toV(V.day,f?tm(f.arr):540);renderAll();fit()});
+
 /* ---------- 비용 ---------- */
 const SYMS={KRW:'₩',JPY:'¥',USD:'$',EUR:'€',TWD:'NT$',THB:'฿',VND:'₫',CNY:'元',HKD:'HK$',SGD:'S$',GBP:'£',AUD:'A$',PHP:'₱'};
 const SYM=c=>SYMS[c]||c+' ';
@@ -767,11 +851,12 @@ $('costs').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.f==='amt'){const v=parseFloat(t.value);if(t.value===''&&i.kind!=='extra')delete ref.cost;else c.amt=v>0?v:0}
  if(t.dataset.f==='cp'){const[cc,pp]=t.value.split('|');c.cur=cc;c.per=pp}
  costChanged()});
-$('costs').addEventListener('click',e=>{const t=e.target;if(t.id==='cClose'){seg('segView','plan');$('costs').hidden=true;$('app').classList.remove('costing');return}
+$('costs').addEventListener('click',e=>{const t=e.target;if(t.id==='cClose'){setView('plan');return}
  if(t.dataset.f!=='est')return;const tr=t.closest('tr[data-k]');const i=costItems().find(x=>x.k===tr.dataset.k);const ref=costRef(i);const c=i.kind==='extra'?ref:(ref.cost=ref.cost||{amt:0,cur:trip.currency.local,per:'person',est:true});c.est=!c.est;costChanged()});
 $('costs').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const[cc,pp]=f.cp.value.split('|');trip.extras.push({id:'x'+Date.now().toString(36),label:f.label.value.trim(),type:f.type.value,day:null,amt:parseFloat(f.amt.value)||0,cur:cc,per:pp,est:true});costChanged()});
-$('segView').onclick=e=>{const b=e.target.closest('button');if(!b)return;seg('segView',b.dataset.v);const on=b.dataset.v==='cost';$('costs').hidden=!on;$('app').classList.toggle('costing',on);if(on)renderCosts();else if(map)map.resize()};
-$('proj').onchange=e=>{loadProject(e.target.value);V.day=-1;V.v=0;$('title').value=trip.title||'';renderAll();if(!$('costs').hidden)renderCosts();if(map){fit();routeAll()}};
+function setView(v){seg('segView',v);$('ovw').hidden=v!=='ovw';$('costs').hidden=v!=='cost';$('app').classList.toggle('costing',v!=='plan');if(v==='ovw')renderOvw();else if(v==='cost')renderCosts();else if(map)setTimeout(()=>map.resize(),0)}
+$('segView').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
+$('proj').onchange=e=>{loadProject(e.target.value);V.day=-1;V.v=0;$('title').value=trip.title||'';renderAll();if(!$('costs').hidden)renderCosts();if(!$('ovw').hidden)renderOvw();if(map){fit();routeAll()}};
 
 /* ---------- 이벤트 ---------- */
 $('title').oninput=e=>{trip.title=e.target.value;save()};

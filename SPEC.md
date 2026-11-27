@@ -59,6 +59,7 @@ Travel/
 | `stops` | Stop[] | ● | 장소 방문 기록 (같은 숙소를 여러 번 방문하면 각각 기록) |
 | `legs` | Leg[] | ● | 연속된 두 장소 사이 이동 |
 | `extras` | Extra[] | | 장소/구간에 붙지 않는 비용 (보험, eSIM, 패스 등) |
+| `overview` | `{memo, dayTitles[], dayNotes[], done{}}` | | 개요 탭: 여행 메모, 날짜별 제목·메모, 체크리스트 완료 상태(key = `l:from>to`, `s:stopId`, `x:extraId`) |
 | `meta` | object | | 자유 메모 |
 
 ### Stop
